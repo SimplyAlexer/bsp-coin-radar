@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSP Coin Radar</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#142238;--gold:#e7bd62;--gold2:#ffe2a0;--muted:#91a0b7;--line:#263650;--green:#65d6a0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#243754 0,#0b1322 48%,var(--bg) 78%);color:#f5f7fb;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+header{max-width:1100px;margin:auto;padding:28px 22px 10px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border:1px solid #947a45;border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:23px;box-shadow:0 0 24px #d6a64c22}
+.brand strong{letter-spacing:2px;font-size:14px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-top:3px}
+.toplink{color:var(--gold2);font-size:13px;text-decoration:none;border:1px solid #5a4a2e;border-radius:999px;padding:10px 14px}
+main{max-width:1100px;margin:auto;padding:22px}
+.hero{border:1px solid #34445d;background:linear-gradient(135deg,#17263cdd,#0d1728ee);border-radius:24px;padding:34px 28px;text-align:center;position:relative;overflow:hidden;box-shadow:0 20px 60px #0005}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:14px 0 10px;letter-spacing:-1.8px}.hero p{color:#aab7ca;margin:0 auto 24px;max-width:550px;line-height:1.6}
+.scan{border:0;background:linear-gradient(135deg,#f4d58c,#c28b36);color:#1b1a16;padding:16px 25px;border-radius:13px;font-weight:900;letter-spacing:1px;font-size:14px;cursor:pointer;box-shadow:0 7px 0 #805a25,0 12px 28px #d5a34c30;transition:.15s;min-width:210px}
+.scan:hover{filter:brightness(1.08);transform:translateY(-2px)}.scan:active{transform:translateY(5px);box-shadow:0 2px 0 #805a25}
+.coin{width:50px;height:50px;border-radius:50%;border:3px solid #b88739;background:radial-gradient(circle at 35% 30%,#fff0bd,#d5a044 55%,#875a20);display:inline-grid;place-items:center;color:#68451b;font-size:23px;font-weight:900;margin:0 0 14px;box-shadow:inset 0 0 0 3px #f6d88c,0 5px 18px #0006}
+.coin.flip{animation:flip .85s cubic-bezier(.2,.7,.25,1)}@keyframes flip{0%{transform:rotateY(0) rotateX(0) scale(1)}45%{transform:rotateY(900deg) rotateX(300deg) scale(1.2)}100%{transform:rotateY(1800deg) rotateX(0) scale(1)}}
+.statusline{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:20px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:#101a2b;border:1px solid var(--line);border-radius:15px;padding:15px}.stat small{color:var(--muted);font-size:11px;letter-spacing:1px}.stat strong{display:block;font-size:24px;margin-top:5px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:20px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{background:#111d30;color:#b9c5d7;border:1px solid var(--line);padding:9px 13px;border-radius:999px;cursor:pointer;font-size:12px}.filter.active{color:#17140e;background:var(--gold);border-color:var(--gold)}
+#message{color:var(--muted);font-size:13px;margin:10px 0 15px;min-height:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:linear-gradient(160deg,#15243a,#0e1727);border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:.2s}.card:hover{transform:translateY(-3px);border-color:#8e7445}
+.photo{height:175px;background:radial-gradient(circle,#263954,#101a2b);display:grid;place-items:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain;padding:10px}.placeholder{font-size:48px;color:#b68d4d}
+.cardbody{padding:15px;display:flex;flex-direction:column;flex:1}.stock{font-size:10px;letter-spacing:1px;font-weight:900;text-transform:uppercase;margin-bottom:9px}.available{color:var(--green)}.sold{color:var(--red)}.unknown{color:#f0c878}
+.card h3{font-size:15px;line-height:1.35;margin:0 0 10px}.price{font-size:19px;font-weight:850;color:var(--gold2);margin-top:auto;padding:6px 0 13px}.buy{display:block;text-align:center;background:#d7ad5d;color:#1b180f;text-decoration:none;padding:11px;border-radius:9px;font-weight:900;font-size:11px;letter-spacing:.8px}.buy.disabled{background:#273448;color:#8390a3;pointer-events:none}
+.empty{grid-column:1/-1;text-align:center;padding:35px 15px;border:1px dashed #3b4b63;border-radius:16px;color:var(--muted)}
+footer{max-width:1100px;margin:30px auto;padding:0 22px 35px;color:#718099;font-size:11px;line-height:1.7}footer a{color:var(--gold2)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding-top:18px}.hero{padding:27px 17px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.photo{height:190px}.toplink{font-size:11px;padding:9px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">₱</div><div><strong>COIN RADAR</strong><small>PHILIPPINE COMMEMORATIVES</small></div></div>
+ <a class="toplink" href="https://bspstore.bsp.gov.ph/product-category/commemorative-coins-bank-notes/" target="_blank" rel="noopener">OFFICIAL BSP STORE ↗</a>
+</header>
+<main>
+ <section class="hero">
+  <div class="coin" id="coin">₱</div>
+  <div class="eyebrow">YOUR PERSONAL COIN DROP TRACKER</div>
+  <h1>Catch the next<br><span style="color:var(--gold)">coin release.</span></h1>
+  <p>Check the BSP Store's commemorative coin listings, spot what's in stock, and jump straight to the official product page.</p>
+  <button class="scan" id="scan">✦ SCAN THE STORE</button>
+  <div class="statusline"><span class="dot"></span><span id="last">Ready when you are</span></div>
+ </section>
+ <section class="stats">
+  <div class="stat"><small>AVAILABLE</small><strong id="availableCount">—</strong></div>
+  <div class="stat"><small>SOLD OUT</small><strong id="soldCount">—</strong></div>
+  <div class="stat"><small>LAST CHECK</small><strong id="checkedAt" style="font-size:15px">—</strong></div>
+ </section>
+ <div class="toolbar">
+  <h2>Commemorative coins</h2>
+  <div class="filters">
+   <button class="filter active" data-filter="all">ALL</button>
+   <button class="filter" data-filter="available">AVAILABLE</button>
+   <button class="filter" data-filter="sold">SOLD OUT</button>
+  </div>
+ </div>
+ <div id="message">Press “Scan the Store” to check the latest listings.</div>
+ <section class="grid" id="products"><div class="empty">Your coin radar is waiting.</div></section>
+</main>
+<footer>
+This is an independent collector dashboard, not an official BSP website. Product availability can change quickly and this page does not reserve items or process payments. Always confirm stock, price, account requirements, and checkout details on the official BSP Store before ordering.
+<br><br>Official source: <a href="https://bspstore.bsp.gov.ph/" target="_blank" rel="noopener">bspstore.bsp.gov.ph</a>
+</footer>
+<script>
+const API='https://bspstore.bsp.gov.ph/wp-json/wc/store/v1/products?category=commemorative-coins-bank-notes&per_page=100';
+const CATEGORY='https://bspstore.bsp.gov.ph/product-category/commemorative-coins-bank-notes/';
+const FALLBACK=[
+ {name:'125-piso Supreme Court 125th Anniversary Coin in Wooden Box',price:'₱2,900.00',stock:false,url:CATEGORY},
+ {name:'100-piso Higantes Festival Coin',price:'₱5,000.00',stock:false,url:CATEGORY},
+ {name:'100-piso MassKara Festival Coin',price:'₱5,000.00',stock:false,url:CATEGORY},
+ {name:'100-piso Peñafrancia Festival Coin',price:'₱5,000.00',stock:false,url:CATEGORY},
+ {name:'100-piso Kadayawan Festival Coin',price:'₱5,000.00',stock:false,url:CATEGORY},
+ {name:'7,500-Piso 75th Anniversary of Central Banking Gold Coin',price:'₱501,000.00',stock:true,url:CATEGORY}
+];
+let items=[],filter='all';
+const $=id=>document.getElementById(id);
+function money(p){let n=Number(p);return Number.isFinite(n)?'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}):'Price on BSP Store'}
+function render(){
+ const visible=items.filter(x=>filter==='all'||(filter==='available'?x.stock:!x.stock));
+ $('products').innerHTML=visible.length?'':'<div class="empty">No items in this view right now.</div>';
+ visible.forEach(x=>{
+  const card=document.createElement('article');card.className='card';
+  const photo=document.createElement('div');photo.className='photo';
+  if(x.image){const img=document.createElement('img');img.src=x.image;img.alt=x.name;img.loading='lazy';img.onerror=()=>photo.innerHTML='<div class="placeholder">₱</div>';photo.append(img)}
+  else photo.innerHTML='<div class="placeholder">₱</div>';
+  const body=document.createElement('div');body.className='cardbody';
+  const stock=document.createElement('div');stock.className='stock '+(x.stock?'available':'sold');stock.textContent=x.stock?'● IN STOCK':'● OUT OF STOCK';
+  const title=document.createElement('h3');title.textContent=x.name;
+  const price=document.createElement('div');price.className='price';price.textContent=x.price;
+  const link=document.createElement('a');link.className='buy'+(x.stock?'':' disabled');link.href=x.url||CATEGORY;link.target='_blank';link.rel='noopener';link.textContent=x.stock?'VIEW / BUY ON BSP ↗':'CHECK BSP STORE';
+  body.append(stock,title,price,link);card.append(photo,body);$('products').append(card);
+ });
+ $('availableCount').textContent=items.filter(x=>x.stock).length;
+ $('soldCount').textContent=items.filter(x=>!x.stock).length;
+}
+function normalize(p){return {name:p.name||p.title||'Unnamed BSP product',price:p.prices?.price?money(Number(p.prices.price)/100):money(p.price),stock:p.is_in_stock===true||p.stock_status==='instock',url:p.permalink||CATEGORY,image:p.images?.[0]?.src||''}}
+async function scan(){
+ const btn=$('scan'),coin=$('coin');btn.disabled=true;btn.textContent='SCANNING...';coin.classList.remove('flip');void coin.offsetWidth;coin.classList.add('flip');
+ $('last').textContent='Checking official BSP listings...';$('message').textContent='Connecting to the BSP Store...';
+ try{
+  const response=await fetch(API,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('Store feed unavailable');
+  const data=await response.json();
+  if(!Array.isArray(data)||!data.length)throw new Error('No product data returned');
+  items=data.map(normalize).filter(x=>/coin|commemorative|piso|banknote|bank note/i.test(x.name));
+  if(!items.length)throw new Error('No coin listings in feed');
+  $('message').textContent='Live listings loaded from the BSP Store. Stock can change at any time.';
+  $('last').textContent='Live store check complete';
+ }catch(e){
+  items=FALLBACK;
+  $('message').textContent='Live stock feed could not be reached from this browser. Showing a recent BSP listing snapshot instead — tap a product to verify current stock on the official store.';
+  $('last').textContent='Snapshot mode · verify on BSP';
+ }
+ const now=new Date();$('checkedAt').textContent=now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+ render();btn.disabled=false;btn.textContent='↻ SCAN AGAIN';
+}
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;render()}));
+$('scan').addEventListener('click',scan);
+</script>
+</body>
+</html>
